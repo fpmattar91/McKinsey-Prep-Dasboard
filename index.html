@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McKinsey Interview Case Prep Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /*
+    McKinsey Brand-Inspired Design
+    Deep Blue: #051C2C  |  Electric Blue: #2251FF  |  White: #FFFFFF
+    Serif headlines (Playfair Display as Bower substitute)
+    Clean sans-serif body (Inter as McKinsey Sans substitute)
+  */
+
+  /* ===== CSS VARIABLES (Light Mode) ===== */
+  :root {
+    --bg: #FFFFFF;
+    --text: #051C2C;
+    --text-secondary: #374151;
+    --text-muted: #6B7280;
+    --text-faint: #9CA3AF;
+    --card-bg: #FFFFFF;
+    --card-border: #E8E8E8;
+    --filter-bg: #F9FAFB;
+    --input-bg: #FFFFFF;
+    --input-border: #D1D5DB;
+    --table-header-bg: #051C2C;
+    --table-header-text: #FFFFFF;
+    --table-row-border: #F3F4F6;
+    --table-hover: #F0F4FF;
+    --grid-lines: #F3F4F6;
+    --badge-easy-bg: #ECFDF5;
+    --badge-easy-text: #065F46;
+    --badge-easy-border: #A7F3D0;
+    --badge-med-bg: #FFF7ED;
+    --badge-med-text: #9A3412;
+    --badge-med-border: #FED7AA;
+    --badge-hard-bg: #FEF2F2;
+    --badge-hard-text: #991B1B;
+    --badge-hard-border: #FECACA;
+    --shadow: rgba(5,28,44,0.08);
+    --shadow-hover: rgba(5,28,44,0.1);
+    --kpi-value: #051C2C;
+    --reco-card-bg: #FFFFFF;
+    --reco-border-left: #2251FF;
+    --footer-border: #E8E8E8;
+  }
+
+  /* ===== CSS VARIABLES (Dark Mode) ===== */
+  [data-theme="dark"] {
+    --bg: #0B1120;
+    --text: #E2E8F0;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --text-faint: #64748B;
+    --card-bg: #162032;
+    --card-border: #2A3A52;
+    --filter-bg: #162032;
+    --input-bg: #1E293B;
+    --input-border: #334155;
+    --table-header-bg: #0F1A2E;
+    --table-header-text: #E2E8F0;
+    --table-row-border: #1E293B;
+    --table-hover: #1E2D45;
+    --grid-lines: #1E293B;
+    --badge-easy-bg: #064E3B;
+    --badge-easy-text: #6EE7B7;
+    --badge-easy-border: #065F46;
+    --badge-med-bg: #78350F;
+    --badge-med-text: #FCD34D;
+    --badge-med-border: #92400E;
+    --badge-hard-bg: #7F1D1D;
+    --badge-hard-text: #FCA5A5;
+    --badge-hard-border: #991B1B;
+    --shadow: rgba(0,0,0,0.3);
+    --shadow-hover: rgba(0,0,0,0.4);
+    --kpi-value: #E2E8F0;
+    --reco-card-bg: #162032;
+    --reco-border-left: #4A7BFF;
+    --footer-border: #2A3A52;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: #051C2C;
+    padding: 40px 48px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #2251FF;
+  }
+
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .header-text { flex: 1; }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .mckinsey-wordmark {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  /* ===== THEME TOGGLE ===== */
+  .theme-toggle {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 64px;
+    height: 32px;
+    position: relative;
+    flex-shrink: 0;
+    margin-top: 4px;
+    transition: background 0.3s;
+  }
+
+  .theme-toggle:hover {
+    background: rgba(255,255,255,0.18);
+  }
+
+  .theme-toggle .toggle-thumb {
+    width: 22px;
+    height: 22px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  [data-theme="dark"] .theme-toggle .toggle-thumb {
+    transform: translateX(32px);
+  }
+
+  .theme-toggle .icon-sun,
+  .theme-toggle .icon-moon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .theme-toggle .icon-sun {
+    left: 9px;
+  }
+
+  .theme-toggle .icon-moon {
+    right: 9px;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 32px 48px 72px;
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 24px 28px;
+    position: relative;
+    transition: box-shadow 0.2s, background 0.3s, border-color 0.3s;
+  }
+
+  .kpi-card:hover {
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .kpi-card:nth-child(1)::before { background: #2251FF; }
+  .kpi-card:nth-child(2)::before { background: #051C2C; }
+  .kpi-card:nth-child(3)::before { background: #2251FF; }
+  .kpi-card:nth-child(4)::before { background: #051C2C; }
+
+  .kpi-card .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-card .value {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--kpi-value);
+  }
+
+  .kpi-card .sub {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 4px;
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--text);
+    display: inline-block;
+  }
+
+  /* ===== CHARTS ===== */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 28px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .chart-card h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .chart-container {
+    position: relative;
+    height: 280px;
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--filter-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .filter-bar label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .filter-bar select, .filter-bar input {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    border-radius: 2px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, background 0.3s, color 0.3s;
+  }
+
+  .filter-bar select:focus, .filter-bar input:focus {
+    border-color: #2251FF;
+    box-shadow: 0 0 0 2px rgba(34,81,255,0.1);
+  }
+
+  /* ===== TABLE ===== */
+  .table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    padding: 28px;
+    margin-top: 20px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .table-card h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    max-height: 520px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--table-header-bg);
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--table-header-text);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  thead th:hover { opacity: 0.75; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--table-row-border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--table-hover); }
+
+  tbody td {
+    padding: 11px 14px;
+    color: var(--text-secondary);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-easy { background: var(--badge-easy-bg); color: var(--badge-easy-text); border: 1px solid var(--badge-easy-border); }
+  .badge-medium { background: var(--badge-med-bg); color: var(--badge-med-text); border: 1px solid var(--badge-med-border); }
+  .badge-hard { background: var(--badge-hard-bg); color: var(--badge-hard-text); border: 1px solid var(--badge-hard-border); }
+
+  /* ===== RECOMMENDED CASES ===== */
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .reco-card {
+    background: var(--reco-card-bg);
+    border: 1px solid var(--card-border);
+    border-left: 4px solid var(--reco-border-left);
+    border-radius: 2px;
+    padding: 18px 20px;
+    transition: box-shadow 0.2s, transform 0.2s, background 0.3s, border-color 0.3s;
+  }
+
+  .reco-card:hover {
+    box-shadow: 0 4px 16px var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .reco-card .case-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .reco-card .case-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .reco-card .case-source {
+    font-size: 11px;
+    color: #2251FF;
+    margin-top: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  [data-theme="dark"] .reco-card .case-source { color: #6B9AFF; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--footer-border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .reco-grid { grid-template-columns: 1fr; }
+    .dashboard { padding: 20px; }
+    .header { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-text">
+      <div class="mckinsey-wordmark">Case Interview Preparation</div>
+      <h1>McKinsey Case Prep Dashboard</h1>
+      <p>Consolidated analysis from 8 case books &mdash; 123 practice cases across all difficulty levels</p>
+    </div>
+    <div class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+      <span class="icon-sun">&#9728;</span>
+      <span class="icon-moon">&#9790;</span>
+      <div class="toggle-thumb"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="label">Total Cases</div>
+      <div class="value" id="kpi-total">123</div>
+      <div class="sub">Across 8 case books</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Industries Covered</div>
+      <div class="value" id="kpi-industries">22</div>
+      <div class="sub">From Healthcare to Tech</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Case Types</div>
+      <div class="value" id="kpi-types">10</div>
+      <div class="sub">Profitability, Growth, M&amp;A&hellip;</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Hard Cases</div>
+      <div class="value" id="kpi-hard">28</div>
+      <div class="sub">For advanced preparation</div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <label>Filters:</label>
+    <select id="filter-source"><option value="">All Sources</option></select>
+    <select id="filter-difficulty">
+      <option value="">All Difficulties</option>
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+    <select id="filter-industry"><option value="">All Industries</option></select>
+    <select id="filter-type"><option value="">All Case Types</option></select>
+    <input type="text" id="filter-search" placeholder="Search case name..." style="min-width:180px;">
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Cases by Difficulty</h3>
+      <div class="chart-container"><canvas id="chartDifficulty"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Cases by Type</h3>
+      <div class="chart-container"><canvas id="chartType"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="charts-row">
+    <div class="chart-card full-width">
+      <h3>Cases by Industry</h3>
+      <div class="chart-container" style="height:320px;"><canvas id="chartIndustry"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Top Recommended -->
+  <div class="chart-card" style="margin-top:20px;">
+    <h3>Top Recommended Cases for McKinsey Prep</h3>
+    <p class="section-label">Curated mix of difficulty levels, industry variety, and case types most common in McKinsey interviews</p>
+    <div class="reco-grid">
+      <div class="reco-card">
+        <div class="case-name">Great Burger (McKinsey)</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;M&amp;A &bull; Food</div>
+        <div class="case-source">NYU Stern 2018</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Maxicure</div>
+        <div class="case-meta"><span class="badge badge-medium">Medium</span> &nbsp;Profitability &bull; Healthcare</div>
+        <div class="case-source">Darden 2018-2019 (McKinsey)</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Rubber Bumper Labs</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;Profitability &bull; Manufacturing</div>
+        <div class="case-source">Darden 2018-2019 (McKinsey)</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">VanPica Art Museum</div>
+        <div class="case-meta"><span class="badge badge-medium">Medium</span> &nbsp;Revenue Growth &bull; Non-Profit</div>
+        <div class="case-source">McKinsey Practice Case</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Midwest Hospital</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;Profitability &bull; Healthcare</div>
+        <div class="case-source">Ross 2024</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Happy Bellies</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;Revenue Growth &bull; CPG</div>
+        <div class="case-source">Wharton 2025</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Eurotech</div>
+        <div class="case-meta"><span class="badge badge-medium">Medium</span> &nbsp;M&amp;A &bull; Technology</div>
+        <div class="case-source">IESE 2021 (BCG Partnership)</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Marie&rsquo;s Caf&eacute;</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;Profitability &bull; Food</div>
+        <div class="case-source">Ross 2024</div>
+      </div>
+      <div class="reco-card">
+        <div class="case-name">Lux Rides</div>
+        <div class="case-meta"><span class="badge badge-hard">Hard</span> &nbsp;Unconventional &bull; Automotive</div>
+        <div class="case-source">Wharton 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cases Table -->
+  <div class="table-card">
+    <h3>All Cases (<span id="table-count">123</span> results)</h3>
+    <div class="table-scroll">
+      <table id="cases-table">
+        <thead>
+          <tr>
+            <th data-col="name">Case Name &#x25B4;&#x25BE;</th>
+            <th data-col="source">Source &#x25B4;&#x25BE;</th>
+            <th data-col="difficulty">Difficulty &#x25B4;&#x25BE;</th>
+            <th data-col="type">Case Type &#x25B4;&#x25BE;</th>
+            <th data-col="industry">Industry &#x25B4;&#x25BE;</th>
+          </tr>
+        </thead>
+        <tbody id="cases-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    Case data compiled from NYU Stern, Darden, Ross, Wharton, Columbia, IESE, and McKinsey practice materials
+  </div>
+
+</div>
+
+<script>
+const cases = [
+  {name:"Drinks Gone Flat",source:"NYU Stern 2018",difficulty:"Easy",type:"Growth",industry:"Retail"},
+  {name:"Made to Measure",source:"NYU Stern 2018",difficulty:"Easy",type:"Growth",industry:"Manufacturing"},
+  {name:"Vibrants",source:"NYU Stern 2018",difficulty:"Easy",type:"Product Launch",industry:"Retail"},
+  {name:"Sports Bar",source:"NYU Stern 2018",difficulty:"Medium",type:"Profitability",industry:"Food & Beverage"},
+  {name:"The Pricing Games",source:"NYU Stern 2018",difficulty:"Medium",type:"Pricing",industry:"Technology"},
+  {name:"Men's Extra Comfortable Essentials",source:"NYU Stern 2018",difficulty:"Medium",type:"Growth",industry:"Consumer Goods"},
+  {name:"WiFi in the Sky",source:"NYU Stern 2018",difficulty:"Medium",type:"Market Entry",industry:"Airlines"},
+  {name:"MJ Wineries",source:"NYU Stern 2018",difficulty:"Medium",type:"Profitability",industry:"Food & Beverage"},
+  {name:"Botox",source:"NYU Stern 2018",difficulty:"Medium",type:"Product Launch",industry:"Pharma"},
+  {name:"FlashPro",source:"NYU Stern 2018",difficulty:"Medium",type:"Growth",industry:"Technology"},
+  {name:"Bike Helmets",source:"NYU Stern 2018",difficulty:"Medium",type:"Investment Decision",industry:"Private Equity"},
+  {name:"EnerForce",source:"NYU Stern 2018",difficulty:"Medium",type:"Valuation",industry:"Energy"},
+  {name:"Sunshine Power",source:"NYU Stern 2018",difficulty:"Medium",type:"Profitability",industry:"Energy"},
+  {name:"Grad-U-Date",source:"NYU Stern 2018",difficulty:"Medium",type:"Pricing",industry:"Technology"},
+  {name:"A Sticky Paper Situation",source:"NYU Stern 2018",difficulty:"Hard",type:"Growth",industry:"Manufacturing"},
+  {name:"BankCo",source:"NYU Stern 2018",difficulty:"Hard",type:"Profitability",industry:"Financial Services"},
+  {name:"GGC Health",source:"NYU Stern 2018",difficulty:"Hard",type:"Growth",industry:"Healthcare"},
+  {name:"Cosmetics Company",source:"NYU Stern 2018",difficulty:"Medium",type:"Data Analysis",industry:"Consumer Goods"},
+  {name:"Skin Care Market",source:"NYU Stern 2018",difficulty:"Medium",type:"Growth",industry:"Consumer Goods"},
+  {name:"Great Burger (McKinsey)",source:"NYU Stern 2018",difficulty:"Hard",type:"M&A",industry:"Food & Beverage"},
+  {name:"National Express Trucking",source:"Darden 2018-2019",difficulty:"Easy",type:"Growth",industry:"Transportation"},
+  {name:"Styrofoam Situation",source:"Darden 2018-2019",difficulty:"Easy",type:"Profitability",industry:"Financial Services"},
+  {name:"North-South Pharma",source:"Darden 2018-2019",difficulty:"Medium",type:"Go-to-Market",industry:"Healthcare"},
+  {name:"Fire Proof Inc.",source:"Darden 2018-2019",difficulty:"Medium",type:"Market Entry",industry:"Manufacturing"},
+  {name:"Quality Bottling Co.",source:"Darden 2018-2019",difficulty:"Medium",type:"Profitability",industry:"Manufacturing"},
+  {name:"Canyon Capital",source:"Darden 2018-2019",difficulty:"Hard",type:"M&A",industry:"Financial Services"},
+  {name:"Transportation Tech Co.",source:"Darden 2018-2019",difficulty:"Medium",type:"Growth",industry:"Transportation"},
+  {name:"Lonely Gas Station",source:"Darden 2018-2019",difficulty:"Medium",type:"Profitability",industry:"Financial Services"},
+  {name:"Copier Co.",source:"Darden 2018-2019",difficulty:"Medium",type:"Profitability",industry:"Consumer Goods"},
+  {name:"Maxicure",source:"Darden 2018-2019",difficulty:"Medium",type:"Profitability",industry:"Healthcare"},
+  {name:"To Automate or Not",source:"Darden 2018-2019",difficulty:"Hard",type:"Growth",industry:"Retail"},
+  {name:"Rubber Bumper Laboratories",source:"Darden 2018-2019",difficulty:"Hard",type:"Profitability",industry:"Manufacturing"},
+  {name:"Big Ten Bivalves",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Food & Beverage"},
+  {name:"Maize & Blue Cement",source:"Ross 2024",difficulty:"Easy",type:"Profitability",industry:"Construction"},
+  {name:"Household Cleaners Growth",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Consumer Goods"},
+  {name:"Melt That Snow",source:"Ross 2024",difficulty:"Medium",type:"Go-to-Market",industry:"Public Sector"},
+  {name:"Malaria Remedy",source:"Ross 2024",difficulty:"Hard",type:"Go-to-Market",industry:"Healthcare"},
+  {name:"Donatella Co.",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Consumer Goods"},
+  {name:"GasCo Goes the Distance",source:"Ross 2024",difficulty:"Medium",type:"Market Entry",industry:"Oil & Gas"},
+  {name:"Rubicon Co.",source:"Ross 2024",difficulty:"Medium",type:"Profitability",industry:"Airlines"},
+  {name:"Banana Heaven",source:"Ross 2024",difficulty:"Hard",type:"Profitability",industry:"Public Sector"},
+  {name:"One Tree Hill",source:"Ross 2024",difficulty:"Hard",type:"Financing",industry:"Non-Profit"},
+  {name:"Let's Vroom",source:"Ross 2024",difficulty:"Hard",type:"Profitability",industry:"Sports"},
+  {name:"DoWork",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Technology"},
+  {name:"Spice Up Your Life",source:"Ross 2024",difficulty:"Medium",type:"M&A",industry:"Private Equity"},
+  {name:"Apogee Bank",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Financial Services"},
+  {name:"Marie's Caf\u00e9",source:"Ross 2024",difficulty:"Hard",type:"Profitability",industry:"Food & Beverage"},
+  {name:"Midwest Hospital",source:"Ross 2024",difficulty:"Hard",type:"Profitability",industry:"Healthcare"},
+  {name:"Jab We Profit",source:"Ross 2024",difficulty:"Medium",type:"Product Launch",industry:"Telecom"},
+  {name:"WolverineHomes",source:"Ross 2024",difficulty:"Medium",type:"Growth",industry:"Real Estate"},
+  {name:"TW Tech",source:"Ross 2024",difficulty:"Medium",type:"Market Entry",industry:"Technology"},
+  {name:"Electro Chargers",source:"Wharton 2025",difficulty:"Medium",type:"Market Entry",industry:"Automotive"},
+  {name:"Happy Bellies",source:"Wharton 2025",difficulty:"Hard",type:"Growth",industry:"Consumer Goods"},
+  {name:"Smart Radiators",source:"Wharton 2025",difficulty:"Medium",type:"M&A",industry:"Consumer Electronics"},
+  {name:"Compress and Expand",source:"Wharton 2025",difficulty:"Medium",type:"Growth",industry:"Industrial Goods"},
+  {name:"PSU Bank Co.",source:"Wharton 2025",difficulty:"Hard",type:"Growth",industry:"Financial Services"},
+  {name:"Fruit Drink Co.",source:"Wharton 2025",difficulty:"Easy",type:"Profitability",industry:"Consumer Goods"},
+  {name:"Race to the Bottom",source:"Wharton 2025",difficulty:"Medium",type:"Profitability",industry:"Airlines"},
+  {name:"Coolant Co.",source:"Wharton 2025",difficulty:"Medium",type:"Market Entry",industry:"Consumer Electronics"},
+  {name:"Lux Rides",source:"Wharton 2025",difficulty:"Hard",type:"Unconventional",industry:"Automotive"},
+  {name:"Slippery Soap",source:"Wharton 2025",difficulty:"Easy",type:"Profitability",industry:"Consumer Goods"},
+  {name:"Thomas the Tank",source:"Wharton 2025",difficulty:"Medium",type:"Profitability",industry:"Industrial Goods"},
+  {name:"Jurassic Vale",source:"Wharton 2025",difficulty:"Medium",type:"Unconventional",industry:"Entertainment"},
+  {name:"Timeless Comfort",source:"Wharton 2025",difficulty:"Medium",type:"Profitability",industry:"Consumer Goods"},
+  {name:"Packaging Co",source:"Wharton 2025",difficulty:"Medium",type:"Unconventional",industry:"Manufacturing"},
+  {name:"Rubber Plant",source:"Wharton 2025",difficulty:"Hard",type:"Investment Decision",industry:"Public Sector"},
+  {name:"University Program",source:"Wharton 2025",difficulty:"Medium",type:"Unconventional",industry:"Education"},
+  {name:"Biopharma",source:"Wharton 2025",difficulty:"Medium",type:"Unconventional",industry:"Pharma"},
+  {name:"Voter Turnout",source:"Wharton 2025",difficulty:"Hard",type:"Unconventional",industry:"Public Sector"},
+  {name:"Unicloth",source:"Wharton 2017",difficulty:"Medium",type:"Market Entry",industry:"Retail"},
+  {name:"Brazilian Highway Concessions",source:"Wharton 2017",difficulty:"Medium",type:"Profitability",industry:"Transportation"},
+  {name:"Snacks Food Acquisitions",source:"Wharton 2017",difficulty:"Medium",type:"M&A",industry:"Food & Beverage"},
+  {name:"US Manufacturing",source:"Wharton 2017",difficulty:"Medium",type:"Profitability",industry:"Manufacturing"},
+  {name:"Chicago Parking Meters",source:"Wharton 2017",difficulty:"Medium",type:"Valuation",industry:"Public Sector"},
+  {name:"High Engineer Attrition at SLS Oil Gas",source:"Wharton 2017",difficulty:"Hard",type:"Growth",industry:"Oil & Gas"},
+  {name:"Salt Lake City Airport",source:"Wharton 2017",difficulty:"Medium",type:"Market Entry",industry:"Transportation"},
+  {name:"Clothing Chain Acquisitions",source:"Wharton 2017",difficulty:"Medium",type:"M&A",industry:"Retail"},
+  {name:"Pharma Outsourcing and Tech Adoption",source:"Wharton 2017",difficulty:"Hard",type:"Growth",industry:"Pharma"},
+  {name:"Mining Competitive Strategy",source:"Wharton 2017",difficulty:"Medium",type:"Growth",industry:"Mining"},
+  {name:"Phighting Phillies",source:"Wharton 2017",difficulty:"Easy",type:"Profitability",industry:"Sports"},
+  {name:"Insurance for the Underserved in India",source:"Wharton 2017",difficulty:"Medium",type:"Market Entry",industry:"Financial Services"},
+  {name:"National Park Service",source:"Wharton 2017",difficulty:"Easy",type:"Growth",industry:"Public Sector"},
+  {name:"Penn & Teller",source:"Wharton 2017",difficulty:"Medium",type:"Profitability",industry:"Entertainment"},
+  {name:"Wellington Equestrian Festival",source:"Wharton 2017",difficulty:"Medium",type:"Growth",industry:"Sports"},
+  {name:"Medical Devices Co",source:"Wharton 2017",difficulty:"Hard",type:"Market Entry",industry:"Healthcare"},
+  {name:"TV Screens",source:"Wharton 2017",difficulty:"Medium",type:"Pricing",industry:"Consumer Electronics"},
+  {name:"Home Inspection Co",source:"Wharton 2017",difficulty:"Medium",type:"Growth",industry:"Real Estate"},
+  {name:"Alkaline Ash",source:"Columbia 2017",difficulty:"Medium",type:"Growth",industry:"Manufacturing"},
+  {name:"Boston Office Supplies",source:"Columbia 2017",difficulty:"Easy",type:"Profitability",industry:"Retail"},
+  {name:"California Parking Lot",source:"Columbia 2017",difficulty:"Medium",type:"Market Entry",industry:"Public Sector"},
+  {name:"Car Wash Chain",source:"Columbia 2017",difficulty:"Hard",type:"M&A",industry:"Private Equity"},
+  {name:"Carbon Fiber Manufacturer",source:"Columbia 2017",difficulty:"Medium",type:"Market Entry",industry:"Manufacturing"},
+  {name:"Cow Dairy Milk",source:"Columbia 2017",difficulty:"Easy",type:"Pricing",industry:"Healthcare"},
+  {name:"Fast Food Co.",source:"Columbia 2017",difficulty:"Easy",type:"Market Entry",industry:"Food & Beverage"},
+  {name:"Frozen Food Co.",source:"Columbia 2017",difficulty:"Easy",type:"Profitability",industry:"Food & Beverage"},
+  {name:"Grocery Store",source:"Columbia 2017",difficulty:"Easy",type:"Profitability",industry:"Retail"},
+  {name:"Hotel Ocho",source:"Columbia 2017",difficulty:"Medium",type:"Profitability",industry:"Hospitality"},
+  {name:"Ice Cream Co.",source:"Columbia 2017",difficulty:"Medium",type:"Profitability",industry:"Food & Beverage"},
+  {name:"Life Insurance Merger",source:"Columbia 2017",difficulty:"Easy",type:"M&A",industry:"Manufacturing"},
+  {name:"Lubricant Manufacturer",source:"Columbia 2017",difficulty:"Medium",type:"Profitability",industry:"Manufacturing"},
+  {name:"Oil and Gas Acquisition",source:"Columbia 2017",difficulty:"Medium",type:"M&A",industry:"Oil & Gas"},
+  {name:"Outsourced School Food Service",source:"Columbia 2017",difficulty:"Medium",type:"Investment Decision",industry:"Education"},
+  {name:"Personal Care Company",source:"Columbia 2017",difficulty:"Easy",type:"Market Entry",industry:"Retail"},
+  {name:"Pharma Co.",source:"Columbia 2017",difficulty:"Hard",type:"Market Entry",industry:"Pharma"},
+  {name:"Population Health Management",source:"Columbia 2017",difficulty:"Easy",type:"Market Sizing",industry:"Healthcare"},
+  {name:"Portable Sanitation",source:"Columbia 2017",difficulty:"Easy",type:"Growth",industry:"Industrial Goods"},
+  {name:"Pre-K Education",source:"Columbia 2017",difficulty:"Hard",type:"Growth",industry:"Education"},
+  {name:"Rock Band",source:"Columbia 2017",difficulty:"Hard",type:"Growth",industry:"Entertainment"},
+  {name:"Soda Ash Producer",source:"Columbia 2017",difficulty:"Medium",type:"M&A",industry:"Private Equity"},
+  {name:"Tristar Home Appliances",source:"Columbia 2017",difficulty:"Medium",type:"Market Entry",industry:"Manufacturing"},
+  {name:"Veratech",source:"Columbia 2017",difficulty:"Easy",type:"Profitability",industry:"Technology"},
+  {name:"Eurotech",source:"IESE 2021",difficulty:"Medium",type:"M&A",industry:"Technology"},
+  {name:"Crunch Yo' Burger",source:"IESE 2021",difficulty:"Medium",type:"Profitability",industry:"Food & Beverage"},
+  {name:"Transantiago",source:"IESE 2021",difficulty:"Medium",type:"Growth",industry:"Transportation"},
+  {name:"California Wildfires",source:"IESE 2021",difficulty:"Medium",type:"Unconventional",industry:"Insurance"},
+  {name:"South Bank",source:"IESE 2021",difficulty:"Medium",type:"Growth",industry:"Financial Services"},
+  {name:"VanPica Art Museum",source:"McKinsey Practice",difficulty:"Medium",type:"Growth",industry:"Non-Profit"},
+];
+
+function countBy(arr, key) {
+  const map = {};
+  arr.forEach(item => { const v = item[key]; map[v] = (map[v]||0)+1; });
+  return map;
+}
+
+let filteredCases = [...cases];
+let sortCol = 'name';
+let sortAsc = true;
+
+function applyFilters() {
+  const src = document.getElementById('filter-source').value;
+  const diff = document.getElementById('filter-difficulty').value;
+  const ind = document.getElementById('filter-industry').value;
+  const typ = document.getElementById('filter-type').value;
+  const search = document.getElementById('filter-search').value.toLowerCase();
+
+  filteredCases = cases.filter(c => {
+    if (src && c.source !== src) return false;
+    if (diff && c.difficulty !== diff) return false;
+    if (ind && c.industry !== ind) return false;
+    if (typ && c.type !== typ) return false;
+    if (search && !c.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  filteredCases.sort((a,b) => {
+    const va = a[sortCol] || '';
+    const vb = b[sortCol] || '';
+    const cmp = va.localeCompare(vb);
+    return sortAsc ? cmp : -cmp;
+  });
+
+  renderTable();
+  renderCharts();
+  updateKPIs();
+}
+
+function updateKPIs() {
+  document.getElementById('kpi-total').textContent = filteredCases.length;
+  document.getElementById('kpi-industries').textContent = new Set(filteredCases.map(c=>c.industry)).size;
+  document.getElementById('kpi-types').textContent = new Set(filteredCases.map(c=>c.type)).size;
+  document.getElementById('kpi-hard').textContent = filteredCases.filter(c=>c.difficulty==='Hard').length;
+  document.getElementById('table-count').textContent = filteredCases.length;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('cases-tbody');
+  tbody.innerHTML = filteredCases.map(c => {
+    const badgeClass = c.difficulty==='Easy'?'badge-easy':c.difficulty==='Medium'?'badge-medium':'badge-hard';
+    return `<tr>
+      <td style="font-weight:600;color:var(--text)">${c.name}</td>
+      <td>${c.source}</td>
+      <td><span class="badge ${badgeClass}">${c.difficulty}</span></td>
+      <td>${c.type}</td>
+      <td>${c.industry}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* McKinsey-branded chart palette */
+let chartDiff, chartType, chartInd;
+const mcPalette = [
+  '#2251FF','#051C2C','#4A7BFF','#0A3D6B','#6B9AFF',
+  '#1A1A2E','#3B6BDE','#8FB8FF','#0D2E4D','#5C8BEF',
+  '#2C3E6B','#7AA5FF','#143A5E','#4169E1','#A0C4FF'
+];
+
+function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+function getThemeColors() {
+  const dark = isDark();
+  return {
+    legendText: dark ? '#94A3B8' : '#374151',
+    gridLines: dark ? '#1E293B' : '#F3F4F6',
+    ticksMuted: dark ? '#94A3B8' : '#6B7280',
+    ticksBold: dark ? '#E2E8F0' : '#051C2C',
+    borderColor: dark ? '#0B1120' : '#FFFFFF',
+  };
+}
+
+function renderCharts() {
+  const tc = getThemeColors();
+
+  // Difficulty Donut
+  const diffData = countBy(filteredCases, 'difficulty');
+  const diffLabels = ['Easy','Medium','Hard'];
+  const diffValues = diffLabels.map(l => diffData[l]||0);
+  const diffColors = ['#4A7BFF','#051C2C','#2251FF'];
+  if (isDark()) { diffColors[0] = '#6B9AFF'; diffColors[1] = '#A0C4FF'; diffColors[2] = '#2251FF'; }
+
+  if (chartDiff) chartDiff.destroy();
+  chartDiff = new Chart(document.getElementById('chartDifficulty'), {
+    type: 'doughnut',
+    data: { labels: diffLabels, datasets: [{ data: diffValues, backgroundColor: diffColors, borderWidth: 3, borderColor: tc.borderColor, hoverOffset: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: { legend: { position: 'right', labels: { color: tc.legendText, font: { size: 13, family: 'Inter' }, padding: 16 } } } }
+  });
+
+  // Type Bar
+  const typeData = countBy(filteredCases, 'type');
+  const typeSorted = Object.entries(typeData).sort((a,b)=>b[1]-a[1]);
+  if (chartType) chartType.destroy();
+  chartType = new Chart(document.getElementById('chartType'), {
+    type: 'bar',
+    data: { labels: typeSorted.map(t=>t[0]), datasets: [{ data: typeSorted.map(t=>t[1]), backgroundColor: mcPalette.slice(0, typeSorted.length), borderRadius: 2, maxBarThickness: 36 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { color: tc.gridLines }, ticks: { color: tc.ticksMuted, font: { size: 11, family: 'Inter' } } },
+                y: { grid: { display: false }, ticks: { color: tc.ticksBold, font: { size: 12, family: 'Inter', weight: '500' } } } } }
+  });
+
+  // Industry Bar
+  const indData = countBy(filteredCases, 'industry');
+  const indSorted = Object.entries(indData).sort((a,b)=>b[1]-a[1]);
+  if (chartInd) chartInd.destroy();
+  chartInd = new Chart(document.getElementById('chartIndustry'), {
+    type: 'bar',
+    data: { labels: indSorted.map(i=>i[0]), datasets: [{ data: indSorted.map(i=>i[1]), backgroundColor: mcPalette.slice(0, indSorted.length), borderRadius: 2, maxBarThickness: 28 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { grid: { color: tc.gridLines }, ticks: { color: tc.ticksMuted, font: { size: 11, family: 'Inter' } } },
+                x: { grid: { display: false }, ticks: { color: tc.ticksBold, font: { size: 10, family: 'Inter' } } } } }
+  });
+}
+
+function populateFilters() {
+  const sources = [...new Set(cases.map(c=>c.source))].sort();
+  const industries = [...new Set(cases.map(c=>c.industry))].sort();
+  const types = [...new Set(cases.map(c=>c.type))].sort();
+  const srcSel = document.getElementById('filter-source');
+  sources.forEach(s => { const o = document.createElement('option'); o.value=s; o.textContent=s; srcSel.appendChild(o); });
+  const indSel = document.getElementById('filter-industry');
+  industries.forEach(s => { const o = document.createElement('option'); o.value=s; o.textContent=s; indSel.appendChild(o); });
+  const typSel = document.getElementById('filter-type');
+  types.forEach(s => { const o = document.createElement('option'); o.value=s; o.textContent=s; typSel.appendChild(o); });
+}
+
+document.querySelectorAll('thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    applyFilters();
+  });
+});
+
+['filter-source','filter-difficulty','filter-industry','filter-type'].forEach(id => {
+  document.getElementById(id).addEventListener('change', applyFilters);
+});
+document.getElementById('filter-search').addEventListener('input', applyFilters);
+
+populateFilters();
+applyFilters();
+
+// ===== THEME TOGGLE =====
+const toggle = document.getElementById('themeToggle');
+toggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  // Re-render charts with new theme colors
+  renderCharts();
+});
+</script>
+</body>
+</html>
